@@ -5,21 +5,31 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization")
 }
 
-// Release signing: a keystore from CI secrets if provided, otherwise the repo's sideload keystore
-// (so every build can be installed over the previous one). See signing/README.md.
+// Version: versionName comes from gradle.properties (sshnell.versionName); versionCode is the number of commits on
+// the built branch + 100 (above the old run-number codes), so it only ever goes up (Play rejects re-used codes). CI checks out full history for this.
+val gitCommitCount: Int? = runCatching {
+    val p = ProcessBuilder("git", "rev-list", "--count", "HEAD").directory(rootDir).redirectErrorStream(true).start()
+    p.inputStream.bufferedReader().readText().trim().toInt().also { p.waitFor() }
+}.getOrNull()
+val baseVersionName = (findProperty("sshnell.versionName") as String?) ?: "1.0.0"
+val isPlayRelease = System.getenv("SSHNELL_PLAY_RELEASE") == "true"
+
+// Release signing: a keystore from the environment (the Play upload key in release.yml) if provided, otherwise the
+// repo's sideload keystore for personal APKs. Play release builds refuse the sideload key. See signing/README.md.
 val envKeystore = System.getenv("SSHNELL_KEYSTORE")?.let { file(it) }?.takeIf { it.exists() }
 val sideloadKeystore = rootProject.file("signing/sshnell-sideload.jks")
 
 android {
     namespace = "app.sshnell"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "app.sshnell"
         minSdk = 26
-        targetSdk = 35
-        versionCode = (System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1)
-        versionName = "0.1.${System.getenv("GITHUB_RUN_NUMBER") ?: "0"}"
+        targetSdk = 36
+        versionCode = System.getenv("SSHNELL_VERSION_CODE")?.toIntOrNull() ?: (100 + (gitCommitCount ?: 0))
+        versionName = if (isPlayRelease) baseVersionName else "$baseVersionName-build.${System.getenv("GITHUB_RUN_NUMBER") ?: "local"}"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
     }
 
@@ -31,6 +41,9 @@ android {
                 keyAlias = System.getenv("SSHNELL_KEY_ALIAS")
                 keyPassword = System.getenv("SSHNELL_KEY_PASSWORD")
             } else {
+                if (isPlayRelease) throw GradleException(
+                    "Play release builds must be signed with your upload key (SSHNELL_KEYSTORE...). See signing/README.md."
+                )
                 storeFile = sideloadKeystore
                 storePassword = "sshnell-sideload"
                 keyAlias = "sshnell"
@@ -92,6 +105,8 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 
+    implementation("com.android.billingclient:billing:8.3.0")
+
     implementation("com.hierynomus:sshj:0.39.0")
     implementation("org.bouncycastle:bcprov-jdk18on:1.78.1")
     implementation("org.bouncycastle:bcpkix-jdk18on:1.78.1")
@@ -99,4 +114,10 @@ dependencies {
 
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
+
+    // Store screenshots (see .github/workflows/screenshots.yml and app/src/androidTest).
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test:rules:1.6.1")
+    androidTestImplementation("androidx.test.uiautomator:uiautomator:2.3.0")
 }

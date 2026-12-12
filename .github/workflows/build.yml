@@ -16,6 +16,8 @@ jobs:
       KS_B64: ${{ secrets.SSHNELL_KEYSTORE_B64 }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # versionCode = commit count
 
       - uses: actions/setup-java@v4
         with:
@@ -42,11 +44,11 @@ jobs:
       - name: Name the APK
         run: |
           mkdir -p dist
-          cp app/build/outputs/apk/release/app-release.apk "dist/SSHnell-0.1.${{ github.run_number }}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "dist/SSHnell-sideload-build-${{ github.run_number }}.apk"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: SSHnell-0.1.${{ github.run_number }}
+          name: SSHnell-sideload-build-${{ github.run_number }}
           path: dist/*.apk
 
       - name: Publish pre-release
@@ -54,7 +56,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: SSHnell 0.1.${{ github.run_number }}
+          name: SSHnell sideload build ${{ github.run_number }}
           prerelease: true
           files: dist/*.apk
-          body: Automated build of ${{ github.sha }}. Install the APK on your phone (allow installs from unknown sources).
+          body: Automated build of ${{ github.sha }}. Sideload APK (signed with the repo's sideload key, not the Play key). Install on your phone (allow installs from unknown sources). A Play Store install of SSHnell must be uninstalled first, and vice versa.

@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Runs inside the booted emulator (see screenshots.yml): installs the debug app + test APK, runs the screenshot
+# test and pulls the images to dist/screenshots.
+set -uo pipefail
+OUT=dist/screenshots
+mkdir -p "$OUT"
+APP=app/build/outputs/apk/debug/app-debug.apk
+TEST=app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+
+adb wait-for-device
+adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 1; done'
+adb shell rm -rf /data/local/tmp/shots
+adb install -r -g "$APP"
+adb install -r -g "$TEST"
+adb shell input keyevent KEYCODE_WAKEUP
+adb shell wm dismiss-keyguard || true
+adb logcat -c
+
+adb shell am instrument -w -e class app.sshnell.screens.StoreScreenshots \
+  app.sshnell.debug.test/androidx.test.runner.AndroidJUnitRunner | tee "$OUT/instrument.txt"
+
+adb pull /data/local/tmp/shots/. "$OUT/" || true
+adb logcat -d -s StoreScreenshots:* SSHnellSession:* SSHnellPro:* AndroidRuntime:E TestRunner:* > "$OUT/logcat.txt" || true
+ls -la "$OUT"

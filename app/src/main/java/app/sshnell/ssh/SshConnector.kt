@@ -44,6 +44,14 @@ object SshConnector {
     fun connect(repo: Repository, host: Host, prompter: HostKeyPrompter?, overridePassword: String? = null): SSHClient =
         connectInternal(repo, host, prompter, overridePassword, depth = 0)
 
+    /**
+     * Instrumentation tests only (screenshots): maps a saved host to the address actually dialled, e.g. a demo
+     * SSH server on the emulator's host machine, and accepts its host key. Always null in the app.
+     */
+    @androidx.annotation.VisibleForTesting
+    @Volatile
+    var testRoute: ((Host) -> Pair<String, Int>)? = null
+
     /** Jump-host client that carries each tunnelled connection, so both close together. */
     private val jumps: MutableMap<SSHClient, SSHClient> = Collections.synchronizedMap(WeakHashMap())
 
@@ -71,11 +79,16 @@ object SshConnector {
         val client = SSHClient(AndroidConfig())
         client.connectTimeout = 15_000
         client.timeout = 0
-        client.addHostKeyVerifier(TofuVerifier(repo, prompter))
+        val route = testRoute
+        if (route != null) client.addHostKeyVerifier(net.schmizz.sshj.transport.verification.PromiscuousVerifier())
+        else client.addHostKeyVerifier(TofuVerifier(repo, prompter))
         try {
             if (via != null) {
                 client.connectVia(via.newDirectConnection(host.hostname, host.port))
                 jumps[client] = via
+            } else if (route != null) {
+                val (h, p) = route(host)
+                client.connect(h, p)
             } else {
                 client.connect(host.hostname, host.port)
             }

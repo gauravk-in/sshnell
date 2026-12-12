@@ -82,6 +82,7 @@ class MainActivity : ComponentActivity() {
                         SettingsScreen(onBack = { nav.popBackStack() })
                     }
                 }
+                PaywallDialog()
             }
         }
     }
@@ -92,6 +93,15 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun connect(host: Host, nav: NavHostController, focusExisting: Boolean = false, command: String? = null) {
+        val reuse = focusExisting && SessionManager.hasLiveSession(host)
+        if (!reuse && !SessionManager.canOpenAnother()) {
+            // Free tier: one session at a time. Offer Pro, or swap the current session for this host.
+            Paywall.show(host.label) {
+                SessionManager.sessions.value.forEach { SessionManager.close(it.id) }
+                connect(host, nav, focusExisting, command)
+            }
+            return
+        }
         maybeAskNotificationPermission()
         val session = if (focusExisting) SessionManager.openOrFocus(host) else SessionManager.open(host)
         Shortcuts.reportUsed(this, host)

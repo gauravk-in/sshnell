@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import app.sshnell.billing.Pro
 import app.sshnell.data.Host
 import app.sshnell.data.Repository
 import app.sshnell.service.SessionService
@@ -29,6 +30,12 @@ object SessionManager {
     fun init(context: Context) {
         appContext = context.applicationContext
     }
+
+    /** False when the free tier's session limit is reached (see [Pro.sessionLimit]). */
+    fun canOpenAnother(): Boolean = Pro.sessionLimit?.let { _sessions.value.size < it } ?: true
+
+    /** True if [openOrFocus] would re-use a live tab for [host] instead of opening a new one. */
+    fun hasLiveSession(host: Host): Boolean = _sessions.value.any { it.host.id == host.id && it.isConnected }
 
     /** Opens a new tab for [host] (multiple tabs per host are allowed) and makes it active. */
     fun open(host: Host): SshTerminalSession {

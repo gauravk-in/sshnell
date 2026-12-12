@@ -1,0 +1,79 @@
+name: Play release (AAB)
+
+# Builds the signed Android App Bundle for Google Play. Run it from the Actions tab ("Run workflow") or push a
+# tag like v1.0.0. Needs the upload-key secrets described in signing/README.md; it refuses to sign with the
+# sideload key. If PLAY_SERVICE_ACCOUNT_JSON is set it also uploads the bundle to the internal testing track.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    env:
+      KS_B64: ${{ secrets.SSHNELL_UPLOAD_KEYSTORE_B64 }}
+      PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # versionCode = commit count
+
+      - name: Check upload key secrets
+        run: |
+          if [ -z "$KS_B64" ]; then
+            echo "::error::SSHNELL_UPLOAD_KEYSTORE_B64 is not set. See signing/README.md."
+            exit 1
+          fi
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Restore upload keystore
+        run: |
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          echo "SSHNELL_KEYSTORE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+
+      - name: Tests and signed bundle
+        env:
+          SSHNELL_PLAY_RELEASE: "true"
+          SSHNELL_KEYSTORE_PASSWORD: ${{ secrets.SSHNELL_UPLOAD_KEYSTORE_PASSWORD }}
+          SSHNELL_KEY_ALIAS: ${{ secrets.SSHNELL_UPLOAD_KEY_ALIAS }}
+          SSHNELL_KEY_PASSWORD: ${{ secrets.SSHNELL_UPLOAD_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace testDebugUnitTest bundleRelease
+          VERSION=$(grep '^sshnell.versionName=' gradle.properties | cut -d= -f2)
+          CODE=$((100 + $(git rev-list --count HEAD)))
+          mkdir -p dist
+          cp app/build/outputs/bundle/release/app-release.aab "dist/SSHnell-$VERSION-$CODE.aab"
+          echo "Built SSHnell $VERSION (versionCode $CODE)" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SSHnell-play-bundle
+          path: dist/*.aab
+
+      - name: Attach to draft GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          files: dist/*.aab
+
+      - name: Upload to Play (internal testing)
+        if: env.PLAY_JSON != ''
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: app.sshnell
+          releaseFiles: dist/*.aab
+          track: internal
+          status: completed
