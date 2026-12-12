@@ -53,6 +53,7 @@ import app.sshnell.ui.theme.MonoFamily
  * "+" and long-press → Remove). While typing it shows autocomplete from history, snippets and common
  * commands. Tap a chip to insert it, long-press for Run now / Pin / Remove.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun CommandBar(
     input: String,
