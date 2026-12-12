@@ -74,6 +74,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -487,7 +488,7 @@ private fun TerminalPane(
     val placeholder = remember { kotlinx.coroutines.flow.MutableStateFlow(SessionState()) }
     val state by (session?.state ?: placeholder).collectAsState()
     Box(
-        modifier.then(
+        modifier.clipToBounds().then(
             if (focused) Modifier.border(1.dp, Brand.Mint.copy(alpha = 0.45f)) else Modifier
         )
     ) {
@@ -509,7 +510,7 @@ private fun TerminalPane(
                 v.detach()
                 onView(null)
             },
-            modifier = Modifier.fillMaxSize().padding(horizontal = 4.dp),
+            modifier = Modifier.fillMaxSize().padding(horizontal = 4.dp).clipToBounds(),
         )
         when (state.status) {
             SessionStatus.CONNECTING -> if (state.hostKeyQuestion == null && session != null) StatusCard {

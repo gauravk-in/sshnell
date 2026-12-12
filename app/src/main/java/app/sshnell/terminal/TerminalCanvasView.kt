@@ -134,6 +134,9 @@ class TerminalCanvasView(context: Context, private val modifiers: Modifiers) : V
     }
 
     override fun onDraw(canvas: Canvas) {
+        // drawColor() fills the whole clip, which inside Compose can extend beyond this view and
+        // paint over neighbouring UI (it hid the tab bar). Clip to our own bounds first.
+        canvas.clipRect(0, 0, width, height)
         val emu = session?.emulator
         if (emu == null) {
             canvas.drawColor(TerminalTheme.background)
