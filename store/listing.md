@@ -49,9 +49,9 @@ SSHnell Free includes every feature with one connection at a time. A one-time SS
 Category: Tools (alternatives: Productivity). Tags to pick in Play Console: Terminal, Developer tools, Remote access.
 
 ## Contact details
-Email: (required, shown publicly) your support address
+Email: gaurav@gauravk.in
 Website: optional
-Privacy policy URL: where you host store/privacy-policy.html
+Privacy policy URL: https://gauravk-in.github.io/sshnell/privacy-policy.html
 
 ## In-app product (Monetize > Products > One-time products)
 Product ID: sshnell_pro   (must match Pro.PRODUCT_ID in the app)

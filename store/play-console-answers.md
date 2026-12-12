@@ -4,7 +4,7 @@ Answers for the "App content" section (Policy and programs > App content) and re
 as built: no analytics, no ads, no account, all user data stays on the device, purchases through Google Play.
 
 ## Privacy policy
-URL of the hosted `store/privacy-policy.html` (replace SUPPORT_EMAIL first).
+https://gauravk-in.github.io/sshnell/privacy-policy.html (GitHub Pages from docs/ on main).
 
 ## App access
 "All functionality is available without special access". SSHnell has no login of its own; the reviewer can add any

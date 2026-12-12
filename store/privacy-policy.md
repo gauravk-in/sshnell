@@ -44,4 +44,4 @@ SSHnell is a technical tool not directed at children and does not knowingly coll
 If this policy changes, the new version will be posted at this address with a new date.
 
 ## Contact
-Questions: SUPPORT_EMAIL
+Questions: gaurav@gauravk.in

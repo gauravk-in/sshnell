@@ -52,8 +52,8 @@ artifact (`SSHnell-1.0.0-<code>.aab`).
    (The product can only be created after the first AAB that includes Billing has been uploaded to any track.)
 
 ## 6. Privacy policy hosting
-Replace SUPPORT_EMAIL in `store/privacy-policy.html` with the support address you want public, then host it at a
-public URL: your own website, GitHub Pages, or any static host. Put the URL in the store listing and App content.
+The policy is published with GitHub Pages from `docs/` on `main` (keep `docs/privacy-policy.html` in sync with
+`store/privacy-policy.html`): https://gauravk-in.github.io/sshnell/privacy-policy.html
 
 ## 7. Testing tracks
 1. Internal testing: upload the AAB, add yourself as tester, install from the opt-in link, buy Pro with a
