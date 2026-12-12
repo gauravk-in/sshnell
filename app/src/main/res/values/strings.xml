@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">SSHnell</string>
+    <string name="widget_monitor">SSHnell server monitor</string>
+    <string name="widget_quick">SSHnell quick commands</string>
+    <string name="widget_monitor_desc">CPU, memory, disk and top processes of a server</string>
+    <string name="widget_quick_desc">Run saved commands on a server with one tap</string>
+</resources>

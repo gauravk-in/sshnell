@@ -1,0 +1,60 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      KS_B64: ${{ secrets.SSHNELL_KEYSTORE_B64 }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Restore signing keystore
+        if: env.KS_B64 != ''
+        run: |
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/sshnell.jks"
+          echo "SSHNELL_KEYSTORE=$RUNNER_TEMP/sshnell.jks" >> "$GITHUB_ENV"
+
+      - name: Unit tests and release build
+        env:
+          SSHNELL_KEYSTORE_PASSWORD: ${{ secrets.SSHNELL_KEYSTORE_PASSWORD }}
+          SSHNELL_KEY_ALIAS: ${{ secrets.SSHNELL_KEY_ALIAS }}
+          SSHNELL_KEY_PASSWORD: ${{ secrets.SSHNELL_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace testDebugUnitTest assembleRelease
+
+      - name: Name the APK
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk "dist/SSHnell-0.1.${{ github.run_number }}.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SSHnell-0.1.${{ github.run_number }}
+          path: dist/*.apk
+
+      - name: Publish pre-release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: SSHnell 0.1.${{ github.run_number }}
+          prerelease: true
+          files: dist/*.apk
+          body: Automated build of ${{ github.sha }}. Install the APK on your phone (allow installs from unknown sources).
