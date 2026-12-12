@@ -245,7 +245,7 @@ def feature_graphic(raw_terminal, out):
     d = ImageDraw.Draw(canvas)
     d.text((64, 248), "SSHnell", font=font("Bold", 84), fill=TEXT)
     d.text((68, 350), "SSH, schnell.", font=ImageFont.truetype(MONO, 34), fill=MINT)
-    d.text((68, 400), "Terminal · widgets · gestures", font=font("Regular", 28), fill=MUTED)
+    d.text((68, 400), "Private · open source · no tracking", font=font("Regular", 28), fill=MUTED)
     shot = clean_status_bar(Image.open(raw_terminal))
     # Phone peeking in from the right, cropped by the frame.
     s = 560 / shot.width
@@ -267,7 +267,7 @@ def main():
     have = lambda *names: all(os.path.exists(r(n)) for n in names)
 
     jobs = [
-        ("01_hosts", "All your servers, one tap away", "Passwords, SSH keys and jump hosts. Encrypted on your phone.", None),
+        ("01_hosts", "All your servers, one tap away", "Keys, passwords and jump hosts, encrypted on your phone. Zero data collected.", None),
         ("03_htop", "A real terminal", "htop, vim and tmux in full colour. Swipe with two fingers to switch tabs.", "swipe_tabs"),
         ("06_keyboard_shortcuts", "The keys your keyboard forgot", "Esc, Tab, Ctrl, arrows and your pinned commands, right above the keyboard.", None),
         ("05_tabs_autocomplete", "Autocomplete from your history", "Suggestions as you type. Two-finger swipe up or down for shell history.", "swipe_history"),

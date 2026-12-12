@@ -6,10 +6,16 @@ Paste these into Play Console > Grow users > Store presence > Main store listing
 SSHnell: SSH Terminal
 
 ## Short description (max 80)
-Fast SSH client with tabs, gestures, home-screen widgets and a real terminal.
+Private, open-source SSH client: tabs, gestures, widgets. Zero data collected.
 
 ## Full description (max 4000)
 SSHnell is a fast, clean SSH client for Android. Save your servers once, then connect with a single tap.
+
+100% PRIVATE. NOTHING LEAVES YOUR PHONE.
+• Zero data collected: no telemetry, no analytics, no crash reporting, no ads, no tracking, no account
+• Your hosts, passwords, keys and history never leave your device, and are encrypted with AES-256-GCM using a key held in the Android Keystore
+• The app only ever connects to the servers you add
+• Open source (GPL-3.0): anyone can check exactly what it does
 
 A REAL TERMINAL
 • Full xterm-256color emulation: htop, vim, tmux, less and mouse wheel all just work
@@ -32,9 +38,6 @@ KEYS AND SECURITY
 • Install your public key on a server in one tap
 • Jump hosts (like ssh -J), including chains
 • Trust-on-first-use host key checks with a clear warning if a server's key changes
-• Hosts, passwords, keys and history are stored only on your phone, encrypted with AES-256-GCM and a key in the Android Keystore
-• No account, no ads, no tracking, no analytics
-• Open source
 
 THEMES
 • Six themes, three dark and three light, or follow your phone's setting
