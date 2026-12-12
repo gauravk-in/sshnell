@@ -24,7 +24,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "app.sshnell"
+        applicationId = "com.gauravk.sshnell"
         minSdk = 26
         targetSdk = 36
         versionCode = System.getenv("SSHNELL_VERSION_CODE")?.toIntOrNull() ?: (100 + (gitCommitCount ?: 0))

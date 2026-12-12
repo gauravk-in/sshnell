@@ -22,10 +22,10 @@ adb shell settings put secure show_ime_with_hard_keyboard 1
 sleep 90
 for attempt in 1 2 3; do
   adb shell am instrument -w -e class app.sshnell.screens.StoreScreenshots \
-    app.sshnell.debug.test/androidx.test.runner.AndroidJUnitRunner | tee "$OUT/instrument.txt"
+    com.gauravk.sshnell.debug.test/androidx.test.runner.AndroidJUnitRunner | tee "$OUT/instrument.txt"
   grep -q "OK (1 test)" "$OUT/instrument.txt" && break
   echo "Attempt $attempt did not finish cleanly; retrying"
-  adb shell pm clear app.sshnell.debug; sleep 20
+  adb shell pm clear com.gauravk.sshnell.debug; sleep 20
 done
 
 adb pull /data/local/tmp/shots/. "$OUT/" || true
