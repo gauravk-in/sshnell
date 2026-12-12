@@ -7,6 +7,9 @@ on:
   workflow_dispatch:
   push:
     tags: ['v*']
+    # Until this workflow is on main (workflow_dispatch needs that), a version bump on a claude/** branch builds too.
+    branches: ['claude/**']
+    paths: ['gradle.properties', '.github/workflows/release.yml']
 
 permissions:
   contents: write
