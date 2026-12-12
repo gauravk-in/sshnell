@@ -115,6 +115,8 @@ dependencies {
     implementation("org.slf4j:slf4j-nop:2.0.13")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
+    // androidx.test runner 1.6 needs tracing 1.1+; the app would otherwise ship 1.0 and the test process crashes.
+    debugImplementation("androidx.tracing:tracing:1.2.0")
     testImplementation("junit:junit:4.13.2")
 
     // Store screenshots (see .github/workflows/screenshots.yml and app/src/androidTest).
