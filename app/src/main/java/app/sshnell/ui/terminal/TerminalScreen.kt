@@ -52,6 +52,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -60,6 +61,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -199,6 +201,8 @@ fun TerminalScreen(onBack: () -> Unit, onNewConnection: () -> Unit, onOpenSettin
         composer = TextFieldValue("")
     }
 
+    // Provide light content colour: without a Surface, Text/Icon default to black on this dark screen.
+    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
     Column(
         Modifier
             .fillMaxSize()
@@ -375,6 +379,8 @@ fun TerminalScreen(onBack: () -> Unit, onNewConnection: () -> Unit, onOpenSettin
         }
     }
 
+    }
+
     // ---- Host key prompts (any tab) -----------------------------------------------------------
     sessions.forEach { s ->
         key(s.id) {
@@ -443,7 +449,8 @@ fun TerminalScreen(onBack: () -> Unit, onNewConnection: () -> Unit, onOpenSettin
                     "Tap" to "Show keyboard",
                     "Double tap" to "Tab (shell completion)",
                     "Two-finger tap" to "Esc (great for vim)",
-                    "Two-finger swipe" to "Next/previous tab (split screen: other pane)",
+                    "Two-finger swipe ↑/↓" to "Up/Down arrow (shell history), repeats as you drag",
+                    "Two-finger swipe ←/→" to "Next/previous tab (split screen: other pane)",
                     "Drag up/down" to "Scroll back; arrow keys in vim, less, htop",
                     "Drag left/right" to "Move the cursor like a trackpad",
                     "Pinch" to "Text size",

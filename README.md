@@ -20,7 +20,7 @@
 - **Command bar**: your pinned commands (tap to insert, long-press to run or remove, **+** to add); while typing it switches to
   autocomplete. Both bars can be hidden in Settings or from the terminal menu.
 - **Tabs and split screen**: a tab per connection; on foldables, tablets and landscape (600 dp+) split the terminal into two panes.
-- **Gestures**: double tap = Tab, two-finger tap = Esc, two-finger swipe = switch tab, vertical drag = scrollback
+- **Gestures**: double tap = Tab, two-finger tap = Esc, two-finger swipe left/right = switch tab, two-finger swipe up/down = Up/Down arrows (shell history), vertical drag = scrollback
   (arrow keys/mouse wheel inside vim, less, htop), horizontal drag = move cursor, long press = paste/copy/select.
 - **Autocomplete & history**: suggestion chips in the command bar ranked from this host's history, global history, your snippets
   and a dictionary of common commands (git, docker, systemctl, kubectl…). Tap to insert, long-press to run.

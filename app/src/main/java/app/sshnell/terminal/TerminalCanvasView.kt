@@ -40,7 +40,8 @@ interface TerminalGestureListener {
  *
  * Gestures: tap = keyboard, double tap = Tab, long press = menu, vertical drag = scrollback
  * (or arrow keys in full-screen apps like vim/htop), horizontal drag = move cursor,
- * pinch = font size, two-finger tap = Esc, two-finger swipe = switch tab.
+ * pinch = font size, two-finger tap = Esc, two-finger swipe left/right = switch tab,
+ * two-finger swipe up/down = Up/Down arrow keys.
  */
 @SuppressLint("ViewConstructor")
 class TerminalCanvasView(context: Context, private val modifiers: Modifiers) : View(context) {
@@ -69,6 +70,9 @@ class TerminalCanvasView(context: Context, private val modifiers: Modifiers) : V
     private var twoFingerStartTime = 0L
     private var twoFingerActive = false
     private var twoFingerMoved = false
+    private var twoFingerAxis = 0 // 0 undecided, 1 vertical (arrows), 2 horizontal (tabs)
+    private var twoFingerLastY = 0f
+    private var twoFingerArrowAccum = 0f
 
     init {
         isFocusable = true
@@ -341,11 +345,33 @@ class TerminalCanvasView(context: Context, private val modifiers: Modifiers) : V
                 twoFingerStartX = (event.getX(0) + event.getX(1)) / 2
                 twoFingerStartY = (event.getY(0) + event.getY(1)) / 2
                 twoFingerStartTime = event.eventTime
+                twoFingerAxis = 0
+                twoFingerLastY = twoFingerStartY
+                twoFingerArrowAccum = 0f
             }
             MotionEvent.ACTION_MOVE -> if (twoFingerActive && event.pointerCount >= 2) {
                 val cx = (event.getX(0) + event.getX(1)) / 2
                 val cy = (event.getY(0) + event.getY(1)) / 2
-                if (abs(cx - twoFingerStartX) > touchSlop() || abs(cy - twoFingerStartY) > touchSlop()) twoFingerMoved = true
+                if (abs(cx - twoFingerStartX) > touchSlop() || abs(cy - twoFingerStartY) > touchSlop()) {
+                    twoFingerMoved = true
+                    if (twoFingerAxis == 0 && !scaling) {
+                        twoFingerAxis = if (abs(cy - twoFingerStartY) > abs(cx - twoFingerStartX)) 1 else 2
+                        twoFingerLastY = cy
+                    }
+                }
+                if (twoFingerAxis == 1 && !scaling) {
+                    // Two-finger swipe up/down = Up/Down arrow (shell history, menus), repeating as you drag.
+                    twoFingerArrowAccum += cy - twoFingerLastY
+                    twoFingerLastY = cy
+                    val step = renderer.fontLineSpacing * 2f
+                    val s = session
+                    while (abs(twoFingerArrowAccum) >= step && s != null) {
+                        val up = twoFingerArrowAccum < 0
+                        KeyInput.sendKey(s, if (up) KeyEvent.KEYCODE_DPAD_UP else KeyEvent.KEYCODE_DPAD_DOWN, null)
+                        twoFingerArrowAccum += if (up) step else -step
+                        performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+                    }
+                }
             }
             MotionEvent.ACTION_POINTER_UP -> if (twoFingerActive && event.pointerCount == 2) {
                 val cx = (event.getX(0) + event.getX(1)) / 2
@@ -354,7 +380,7 @@ class TerminalCanvasView(context: Context, private val modifiers: Modifiers) : V
                 when {
                     scaling -> {}
                     !twoFingerMoved && elapsed < 350 -> gestureListener?.onTwoFingerTap()
-                    abs(dx) > width / 5f -> gestureListener?.onTwoFingerSwipe(if (dx < 0) 1 else -1)
+                    twoFingerAxis == 2 && abs(dx) > width / 5f -> gestureListener?.onTwoFingerSwipe(if (dx < 0) 1 else -1)
                 }
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {

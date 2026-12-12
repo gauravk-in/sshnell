@@ -69,6 +69,7 @@ class WidgetConfigActivity : ComponentActivity() {
 
         setContent {
             SshnellTheme {
+              androidx.compose.material3.Surface(color = MaterialTheme.colorScheme.background) {
                 val data by repo.data.collectAsStateWithLifecycle()
                 var hostId by remember { mutableStateOf(data.hosts.maxByOrNull { it.lastConnected }?.id) }
                 val chosen = remember { mutableStateListOf<String>().apply { addAll(data.snippets.take(3).map { it.command }) } }
@@ -158,6 +159,7 @@ class WidgetConfigActivity : ComponentActivity() {
                         modifier = Modifier.fillMaxWidth().padding(20.dp).height(52.dp),
                     ) { Text("Add widget") }
                 }
+              }
             }
         }
     }
