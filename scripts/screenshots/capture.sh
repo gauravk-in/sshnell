@@ -20,5 +20,6 @@ adb shell am instrument -w -e class app.sshnell.screens.StoreScreenshots \
   app.sshnell.debug.test/androidx.test.runner.AndroidJUnitRunner | tee "$OUT/instrument.txt"
 
 adb pull /data/local/tmp/shots/. "$OUT/" || true
-adb logcat -d -s StoreScreenshots:* SSHnellSession:* SSHnellPro:* AndroidRuntime:E TestRunner:* > "$OUT/logcat.txt" || true
+adb logcat -d -b crash > "$OUT/crash.txt" || true
+adb logcat -d > "$OUT/logcat.txt" || true
 ls -la "$OUT"
