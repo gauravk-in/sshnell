@@ -16,6 +16,7 @@ import android.view.inputmethod.BaseInputConnection
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputMethodManager
+import com.termux.terminal.KeyHandler
 import com.termux.terminal.TerminalEmulator
 import com.termux.terminal.TextStyle
 import com.termux.view.TerminalRenderer
@@ -208,12 +209,12 @@ class TerminalCanvasView(context: Context, private val modifiers: Modifiers) : V
         val stickyCtrl = modifiers.ctrl != ModState.OFF
         val stickyAlt = modifiers.alt != ModState.OFF
         var keyMod = 0
-        if (event.isCtrlPressed) keyMod = keyMod or com.termux.terminal.KeyHandler.KEYMOD_CTRL
-        if (event.isAltPressed) keyMod = keyMod or com.termux.terminal.KeyHandler.KEYMOD_ALT
-        if (event.isShiftPressed) keyMod = keyMod or com.termux.terminal.KeyHandler.KEYMOD_SHIFT
-        val special = com.termux.terminal.KeyHandler.getCode(
-            keyCode, keyMod or (if (stickyCtrl) com.termux.terminal.KeyHandler.KEYMOD_CTRL else 0) or
-                (if (stickyAlt) com.termux.terminal.KeyHandler.KEYMOD_ALT else 0),
+        if (event.isCtrlPressed) keyMod = keyMod or KeyHandler.KEYMOD_CTRL
+        if (event.isAltPressed) keyMod = keyMod or KeyHandler.KEYMOD_ALT
+        if (event.isShiftPressed) keyMod = keyMod or KeyHandler.KEYMOD_SHIFT
+        val special = KeyHandler.getCode(
+            keyCode, keyMod or (if (stickyCtrl) KeyHandler.KEYMOD_CTRL else 0) or
+                (if (stickyAlt) KeyHandler.KEYMOD_ALT else 0),
             s.emulator.isCursorKeysApplicationMode, s.emulator.isKeypadApplicationMode
         )
         if (special != null) {
