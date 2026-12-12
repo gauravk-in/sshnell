@@ -14,10 +14,11 @@ val gitCommitCount: Int? = runCatching {
 val baseVersionName = (findProperty("sshnell.versionName") as String?) ?: "1.0.0"
 val isPlayRelease = System.getenv("SSHNELL_PLAY_RELEASE") == "true"
 
-// Release signing: a keystore from the environment (the Play upload key in release.yml) if provided, otherwise the
-// repo's sideload keystore for personal APKs. Play release builds refuse the sideload key. See signing/README.md.
+// Release signing: a keystore from the environment (the Play upload key in release.yml, or the sideload key in
+// build.yml), else a local signing/sshnell-sideload.jks, else the debug key. Play builds need the upload key.
 val envKeystore = System.getenv("SSHNELL_KEYSTORE")?.let { file(it) }?.takeIf { it.exists() }
-val sideloadKeystore = rootProject.file("signing/sshnell-sideload.jks")
+// Not in git (the repo is public): keep your personal sideload key here locally, or pass it via SSHNELL_KEYSTORE.
+val localSideloadKeystore = rootProject.file("signing/sshnell-sideload.jks")
 
 android {
     namespace = "app.sshnell"
@@ -34,21 +35,19 @@ android {
     }
 
     signingConfigs {
-        create("sshnell") {
-            if (envKeystore != null) {
-                storeFile = envKeystore
-                storePassword = System.getenv("SSHNELL_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("SSHNELL_KEY_ALIAS")
-                keyPassword = System.getenv("SSHNELL_KEY_PASSWORD")
-            } else {
-                if (isPlayRelease) throw GradleException(
-                    "Play release builds must be signed with your upload key (SSHNELL_KEYSTORE...). See signing/README.md."
-                )
-                storeFile = sideloadKeystore
-                storePassword = "sshnell-sideload"
-                keyAlias = "sshnell"
-                keyPassword = "sshnell-sideload"
-            }
+        if (envKeystore != null) create("sshnell") {
+            storeFile = envKeystore
+            storePassword = System.getenv("SSHNELL_KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("SSHNELL_KEY_ALIAS")
+            keyPassword = System.getenv("SSHNELL_KEY_PASSWORD")
+        } else if (localSideloadKeystore.exists()) create("sshnell") {
+            if (isPlayRelease) throw GradleException(
+                "Play release builds must be signed with your upload key (SSHNELL_KEYSTORE...). See signing/README.md."
+            )
+            storeFile = localSideloadKeystore
+            storePassword = System.getenv("SSHNELL_KEYSTORE_PASSWORD") ?: "sshnell-sideload"
+            keyAlias = System.getenv("SSHNELL_KEY_ALIAS") ?: "sshnell"
+            keyPassword = System.getenv("SSHNELL_KEY_PASSWORD") ?: "sshnell-sideload"
         }
     }
 
@@ -58,7 +57,10 @@ android {
         }
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("sshnell")
+            // Without a keystore (e.g. a fork building from source) release builds fall back to the debug key.
+            signingConfig = signingConfigs.findByName("sshnell")
+                ?: if (isPlayRelease) throw GradleException("No upload keystore configured. See signing/README.md.")
+                else signingConfigs.getByName("debug")
         }
     }
 

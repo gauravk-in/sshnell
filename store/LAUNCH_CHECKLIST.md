@@ -4,6 +4,11 @@ Everything in the repo is ready for Google Play: target API 36, Play Billing 8, 
 privacy policy, Play Console answers and store images (store/). These steps need you, because they involve your
 Google account, money, identity or private keys.
 
+## 0. Before making the repo public
+- The old sideload signing key was committed in earlier history. It's removed from the tree now; treat it as public.
+  For sideload APKs from CI, create a new key and add it as the `SSHNELL_KEYSTORE_*` secrets (see signing/README.md).
+- Add a LICENSE file (the license you picked) and check THIRD_PARTY_NOTICES.md is current.
+
 ## 1. Google Play developer account (one time)
 1. Sign up at https://play.google.com/console/signup with the Google account you want to own the app.
    Pick **Personal** (or Organization if you publish as a company; that needs a D-U-N-S number).
@@ -31,7 +36,7 @@ GitHub > Settings > Secrets and variables > Actions:
 | `SSHNELL_UPLOAD_KEY_ALIAS` | `upload` |
 | `SSHNELL_UPLOAD_KEY_PASSWORD` | key password |
 
-Never upload anything signed with `signing/sshnell-sideload.jks`: that key is in the repo. The release workflow refuses it.
+Never sign Play uploads with the sideload key. The release workflow only accepts the upload-key secrets.
 
 ## 4. Build the bundle
 GitHub > Actions > **Play release (AAB)** > Run workflow (or push a tag `v1.0.0`). Download the `SSHnell-play-bundle`

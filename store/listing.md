@@ -34,6 +34,7 @@ KEYS AND SECURITY
 • Trust-on-first-use host key checks with a clear warning if a server's key changes
 • Hosts, passwords, keys and history are stored only on your phone, encrypted with AES-256-GCM and a key in the Android Keystore
 • No account, no ads, no tracking, no analytics
+• Open source
 
 THEMES
 • Six themes, three dark and three light, or follow your phone's setting
@@ -53,7 +54,7 @@ Privacy policy URL: where you host store/privacy-policy.html
 Product ID: sshnell_pro   (must match Pro.PRODUCT_ID in the app)
 Name: SSHnell Pro
 Description: Unlimited simultaneous SSH connections, plus future Pro features. One-time purchase.
-Suggested price: EUR 4.99 / USD 4.99 (Play converts to other currencies)
+Price: USD 4.99 (about $5; Play suggests local prices for other countries)
 
 ## Graphics
 • App icon: icon_512.png (512x512)
