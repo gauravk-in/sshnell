@@ -49,6 +49,11 @@ class TerminalCanvasView(context: Context, private val modifiers: Modifiers) : V
         private set
     var gestureListener: TerminalGestureListener? = null
 
+    /** Called on every touch-down, so split-screen panes can take focus. */
+    var onTouched: (() -> Unit)? = null
+
+    private val updateCallback: () -> Unit = { onScreenUpdated() }
+
     private var fontSizeSp = 13
     private var renderer = makeRenderer(fontSizeSp)
     private var topRow = 0
@@ -71,18 +76,19 @@ class TerminalCanvasView(context: Context, private val modifiers: Modifiers) : V
     }
 
     fun attach(s: SshTerminalSession) {
-        if (session === s) return
-        session?.onScreenUpdate = null
+        if (session === s && s.onScreenUpdate === updateCallback) return
+        session?.let { if (it.onScreenUpdate === updateCallback) it.onScreenUpdate = null }
         session = s
         topRow = 0
-        s.onScreenUpdate = { onScreenUpdated() }
+        s.onScreenUpdate = updateCallback
         updateSize()
         invalidate()
     }
 
     fun detach() {
-        session?.onScreenUpdate = null
+        session?.let { if (it.onScreenUpdate === updateCallback) it.onScreenUpdate = null }
         session = null
+        invalidate()
     }
 
     fun setFontSize(sp: Int) {
@@ -327,6 +333,7 @@ class TerminalCanvasView(context: Context, private val modifiers: Modifiers) : V
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
         scaleDetector.onTouchEvent(event)
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) onTouched?.invoke()
         when (event.actionMasked) {
             MotionEvent.ACTION_POINTER_DOWN -> if (event.pointerCount == 2) {
                 twoFingerActive = true

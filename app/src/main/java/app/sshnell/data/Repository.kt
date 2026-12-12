@@ -91,7 +91,21 @@ class Repository private constructor(context: Context) {
 
     fun clearHistory() = mutate { d -> d.copy(history = emptyList()) }
 
-    fun updateSettings(block: (AppSettings) -> AppSettings) = mutate(immediate = false) { d -> d.copy(settings = block(d.settings)) }
+    fun updateSettings(block: (AppSettings) -> AppSettings) = mutate { d -> d.copy(settings = block(d.settings)) }
+
+    fun pinCommand(command: String) = updateSettings { st ->
+        val c = command.trim()
+        if (c.isEmpty() || c in st.pinnedCommands) st else st.copy(pinnedCommands = st.pinnedCommands + c)
+    }
+
+    fun unpinCommand(command: String) = updateSettings { st -> st.copy(pinnedCommands = st.pinnedCommands - command) }
+
+    fun movePinned(command: String, delta: Int) = updateSettings { st ->
+        val list = st.pinnedCommands.toMutableList()
+        val i = list.indexOf(command)
+        val j = i + delta
+        if (i < 0 || j !in list.indices) st else st.copy(pinnedCommands = list.apply { add(j, removeAt(i)) })
+    }
 
     companion object {
         private const val TAG = "SSHnellRepo"

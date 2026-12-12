@@ -64,6 +64,13 @@ data class AppSettings(
     val fontSizeSp: Int = 13,
     val keepScreenOn: Boolean = true,
     val composerByDefault: Boolean = false,
+    val showKeysBar: Boolean = true,
+    val showCommandBar: Boolean = true,
+    val pinnedCommands: List<String> = defaultPinnedCommands(),
+)
+
+fun defaultPinnedCommands(): List<String> = listOf(
+    "ls -lah", "cd ..", "git status", "df -h", "htop", "docker ps", "sudo !!", "clear",
 )
 
 @Serializable

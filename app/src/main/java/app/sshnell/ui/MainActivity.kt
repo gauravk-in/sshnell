@@ -28,6 +28,7 @@ import app.sshnell.data.Host
 import app.sshnell.data.Repository
 import app.sshnell.terminal.SessionManager
 import app.sshnell.ui.hosts.HostEditScreen
+import app.sshnell.ui.settings.SettingsScreen
 import app.sshnell.ui.terminal.TerminalScreen
 import app.sshnell.ui.theme.SshnellTheme
 
@@ -53,6 +54,7 @@ class MainActivity : ComponentActivity() {
                             onConnect = { host, command -> connect(host, nav, command = command) },
                             onEditHost = { id -> nav.navigate("host/${id ?: "new"}") },
                             onOpenTerminal = { nav.navigate("terminal") { launchSingleTop = true } },
+                            onOpenSettings = { nav.navigate("settings") { launchSingleTop = true } },
                         )
                     }
                     composable("host/{id}") { entry ->
@@ -63,7 +65,11 @@ class MainActivity : ComponentActivity() {
                         TerminalScreen(
                             onBack = { nav.popBackStack() },
                             onNewConnection = { nav.popBackStack("home", inclusive = false) },
+                            onOpenSettings = { nav.navigate("settings") { launchSingleTop = true } },
                         )
+                    }
+                    composable("settings") {
+                        SettingsScreen(onBack = { nav.popBackStack() })
                     }
                 }
             }

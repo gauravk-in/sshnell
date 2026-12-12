@@ -13,11 +13,14 @@
 - **Tabs**: as many simultaneous sessions as you like (even several to the same host). Sessions stay connected in the
   background with a notification ("Disconnect all" included).
 - **A real terminal**: xterm-256color emulation (vim, htop, tmux, less, mouse wheel), scrollback, pinch-to-zoom.
-- **Extra-keys bar**: ESC, TAB, sticky CTRL/ALT (tap = once, tap twice = lock), auto-repeating arrows, a scrollable strip with
-  `^C ^D ^Z ^L ^R ^A ^E ^W`, `| ~ / - _ : ; " ' $ & * > < { } [ ] ( ) = \ ! # @ % ^ + ?`, HOME/END/PGUP/PGDN/DEL/INS and F1-F12.
+- **Shortcut keys bar** (one scrollable line): composer toggle, ESC, TAB, sticky CTRL/ALT (tap = once, tap twice = lock),
+  auto-repeating arrows, `^C ^D ^Z ^L ^R`, HOME/END/PGUP/PGDN/DEL, `^A ^E ^U ^W` and F1-F12. Symbols come from your phone keyboard.
+- **Command bar**: your pinned commands (tap to insert, long-press to run or remove, **+** to add); while typing it switches to
+  autocomplete. Both bars can be hidden in Settings or from the terminal menu.
+- **Tabs and split screen**: a tab per connection; on foldables, tablets and landscape (600 dp+) split the terminal into two panes.
 - **Gestures**: double tap = Tab, two-finger tap = Esc, two-finger swipe = switch tab, vertical drag = scrollback
   (arrow keys/mouse wheel inside vim, less, htop), horizontal drag = move cursor, long press = paste/copy/select.
-- **Autocomplete & history**: suggestion chips above the keys ranked from this host's history, global history, your snippets
+- **Autocomplete & history**: suggestion chips in the command bar ranked from this host's history, global history, your snippets
   and a dictionary of common commands (git, docker, systemctl, kubectl…). Tap to insert, long-press to run.
   The **✎ composer** gives you a normal text field for long commands, then sends them in one go.
 - **Snippets**: saved commands; run them on any host from the Snippets tab.

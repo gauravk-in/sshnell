@@ -20,6 +20,8 @@ import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.Key
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -64,6 +66,7 @@ fun HomeScreen(
     onConnect: (Host, String?) -> Unit,
     onEditHost: (String?) -> Unit,
     onOpenTerminal: () -> Unit,
+    onOpenSettings: () -> Unit,
 ) {
     val context = LocalContext.current
     val repo = remember { Repository.get(context) }
@@ -85,6 +88,7 @@ fun HomeScreen(
                     Spacer(Modifier.width(10.dp))
                     Text("SSHnell", style = MaterialTheme.typography.headlineMedium)
                     Spacer(Modifier.weight(1f))
+                    IconButton(onClick = onOpenSettings) { Icon(Icons.Outlined.Settings, "Settings", tint = Brand.Muted) }
                 }
                 if (sessions.isNotEmpty()) {
                     Spacer(Modifier.padding(top = 12.dp))

@@ -7,7 +7,6 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -49,27 +48,25 @@ import kotlinx.coroutines.launch
 
 private sealed interface XKey {
     val label: String
-    data class Text(override val label: String, val text: String = label) : XKey
-    data class Code(override val label: String, val keyCode: Int) : XKey
+    data class Code(override val label: String, val keyCode: Int, val repeat: Boolean = false) : XKey
     data class Ctrl(val letter: Char) : XKey { override val label = "^$letter" }
 }
 
-private val scrollKeys: List<XKey> = buildList {
-    listOf('C', 'D', 'Z', 'L', 'R', 'A', 'E', 'W').forEach { add(XKey.Ctrl(it)) }
-    listOf("|", "~", "/", "-", "_", ":", ";", "\"", "'", "`", "$", "&", "*", ">", "<", "{", "}", "[", "]", "(", ")", "=", "\\", "!", "#", "@", "%", "^", "+", "?", ".")
-        .forEach { add(XKey.Text(it)) }
-    add(XKey.Code("HOME", KeyEvent.KEYCODE_MOVE_HOME))
-    add(XKey.Code("END", KeyEvent.KEYCODE_MOVE_END))
-    add(XKey.Code("PGUP", KeyEvent.KEYCODE_PAGE_UP))
-    add(XKey.Code("PGDN", KeyEvent.KEYCODE_PAGE_DOWN))
-    add(XKey.Code("DEL", KeyEvent.KEYCODE_FORWARD_DEL))
-    add(XKey.Code("INS", KeyEvent.KEYCODE_INSERT))
-    (1..12).forEach { add(XKey.Code("F$it", KeyEvent.KEYCODE_F1 + it - 1)) }
-}
+private val signalKeys: List<XKey> = listOf('C', 'D', 'Z', 'L', 'R').map { XKey.Ctrl(it) }
+
+private val navKeys: List<XKey> = listOf(
+    XKey.Code("HOME", KeyEvent.KEYCODE_MOVE_HOME),
+    XKey.Code("END", KeyEvent.KEYCODE_MOVE_END),
+    XKey.Code("PGUP", KeyEvent.KEYCODE_PAGE_UP, repeat = true),
+    XKey.Code("PGDN", KeyEvent.KEYCODE_PAGE_DOWN, repeat = true),
+    XKey.Code("DEL", KeyEvent.KEYCODE_FORWARD_DEL, repeat = true),
+) + listOf('A', 'E', 'U', 'W').map { XKey.Ctrl(it) } +
+    (1..12).map { XKey.Code("F$it", KeyEvent.KEYCODE_F1 + it - 1) }
 
 /**
- * Two-row key bar: a scrollable strip of control shortcuts, shell symbols, navigation and F-keys,
- * and a fixed row with Esc, Tab, sticky Ctrl/Alt, auto-repeating arrows and the composer toggle.
+ * One scrollable row of hotkeys: composer toggle, Esc, Tab, sticky Ctrl/Alt, auto-repeating arrows,
+ * common control signals (^C ^D ^Z ^L ^R), navigation keys, more readline shortcuts and F1-F12.
+ * Symbols are left to the phone keyboard.
  */
 @Composable
 fun ExtraKeysBar(
@@ -78,38 +75,38 @@ fun ExtraKeysBar(
     composerOpen: Boolean,
     onToggleComposer: () -> Unit,
 ) {
-    Column(
-        Modifier.fillMaxWidth().background(Brand.Surface).padding(horizontal = 6.dp, vertical = 6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .background(Brand.Surface)
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 6.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            scrollKeys.forEach { k ->
-                KeyCap(
-                    label = k.label,
-                    modifier = Modifier.widthIn(min = 40.dp),
-                    small = k.label.length > 2,
-                    accent = if (k is XKey.Ctrl) Brand.Sky else null,
-                    repeat = k is XKey.Code,
-                ) {
-                    val s = session ?: return@KeyCap
-                    when (k) {
-                        is XKey.Text -> KeyInput.typeCodePoint(s, k.text.codePointAt(0), modifiers)
-                        is XKey.Code -> KeyInput.sendKey(s, k.keyCode, modifiers)
-                        is XKey.Ctrl -> s.sendText(String(Character.toChars(KeyInput.applyCtrl(k.letter.code))))
-                    }
+        val w = Modifier.widthIn(min = 42.dp)
+        KeyCap("", w, icon = Icons.Outlined.EditNote, accent = if (composerOpen) Brand.Mint else null, highlighted = composerOpen) { onToggleComposer() }
+        KeyCap("ESC", w, small = true) { session?.let { KeyInput.sendKey(it, KeyEvent.KEYCODE_ESCAPE, modifiers) } }
+        KeyCap("TAB", w, small = true) { session?.let { KeyInput.sendKey(it, KeyEvent.KEYCODE_TAB, modifiers) } }
+        ModKey("CTRL", modifiers.ctrl, w) { modifiers.toggleCtrl() }
+        ModKey("ALT", modifiers.alt, w) { modifiers.toggleAlt() }
+        ArrowKey(Icons.AutoMirrored.Filled.KeyboardArrowLeft, w) { session?.let { KeyInput.sendKey(it, KeyEvent.KEYCODE_DPAD_LEFT, modifiers) } }
+        ArrowKey(Icons.Filled.KeyboardArrowUp, w) { session?.let { KeyInput.sendKey(it, KeyEvent.KEYCODE_DPAD_UP, modifiers) } }
+        ArrowKey(Icons.Filled.KeyboardArrowDown, w) { session?.let { KeyInput.sendKey(it, KeyEvent.KEYCODE_DPAD_DOWN, modifiers) } }
+        ArrowKey(Icons.AutoMirrored.Filled.KeyboardArrowRight, w) { session?.let { KeyInput.sendKey(it, KeyEvent.KEYCODE_DPAD_RIGHT, modifiers) } }
+        (signalKeys + navKeys).forEach { k ->
+            KeyCap(
+                label = k.label,
+                modifier = w,
+                small = true,
+                accent = if (k is XKey.Ctrl) Brand.Sky else null,
+                repeat = k is XKey.Code && k.repeat,
+            ) {
+                val s = session ?: return@KeyCap
+                when (k) {
+                    is XKey.Code -> KeyInput.sendKey(s, k.keyCode, modifiers)
+                    is XKey.Ctrl -> s.sendText(String(Character.toChars(KeyInput.applyCtrl(k.letter.code))))
                 }
             }
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            KeyCap("ESC", Modifier.weight(1.1f), small = true) { session?.let { KeyInput.sendKey(it, KeyEvent.KEYCODE_ESCAPE, modifiers) } }
-            KeyCap("TAB", Modifier.weight(1.1f), small = true) { session?.let { KeyInput.sendKey(it, KeyEvent.KEYCODE_TAB, modifiers) } }
-            ModKey("CTRL", modifiers.ctrl, Modifier.weight(1.2f)) { modifiers.toggleCtrl() }
-            ModKey("ALT", modifiers.alt, Modifier.weight(1.1f)) { modifiers.toggleAlt() }
-            ArrowKey(Icons.AutoMirrored.Filled.KeyboardArrowLeft, Modifier.weight(1f)) { session?.let { KeyInput.sendKey(it, KeyEvent.KEYCODE_DPAD_LEFT, modifiers) } }
-            ArrowKey(Icons.Filled.KeyboardArrowUp, Modifier.weight(1f)) { session?.let { KeyInput.sendKey(it, KeyEvent.KEYCODE_DPAD_UP, modifiers) } }
-            ArrowKey(Icons.Filled.KeyboardArrowDown, Modifier.weight(1f)) { session?.let { KeyInput.sendKey(it, KeyEvent.KEYCODE_DPAD_DOWN, modifiers) } }
-            ArrowKey(Icons.AutoMirrored.Filled.KeyboardArrowRight, Modifier.weight(1f)) { session?.let { KeyInput.sendKey(it, KeyEvent.KEYCODE_DPAD_RIGHT, modifiers) } }
-            KeyCap("", Modifier.weight(1f), icon = Icons.Outlined.EditNote, accent = if (composerOpen) Brand.Mint else null, highlighted = composerOpen) { onToggleComposer() }
         }
     }
 }
@@ -151,20 +148,31 @@ private fun KeyCap(
             .background(if (highlighted) (accent ?: Brand.Mint).copy(alpha = 0.22f) else Brand.SurfaceHighest)
             .border(1.dp, if (highlighted) (accent ?: Brand.Mint).copy(alpha = 0.6f) else Color.Transparent, shape)
             .pointerInput(repeat) {
-                detectTapGestures(onPress = {
-                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    currentClick()
-                    if (repeat) {
-                        coroutineScope {
-                            val job = launch {
-                                delay(380)
-                                while (true) { currentClick(); delay(45) }
-                            }
-                            tryAwaitRelease()
-                            job.cancel()
+                var repeated = false
+                detectTapGestures(
+                    // Fire on release so a horizontal scroll of the bar doesn't press keys.
+                    onTap = {
+                        if (!repeated) {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            currentClick()
                         }
-                    }
-                })
+                    },
+                    onPress = {
+                        repeated = false
+                        if (repeat) {
+                            coroutineScope {
+                                val job = launch {
+                                    delay(380)
+                                    repeated = true
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    while (true) { currentClick(); delay(45) }
+                                }
+                                tryAwaitRelease()
+                                job.cancel()
+                            }
+                        }
+                    },
+                )
             }
             .padding(horizontal = 8.dp),
         contentAlignment = Alignment.Center,
