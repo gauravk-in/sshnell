@@ -131,7 +131,7 @@ class StoreScreenshots {
             repo.updateSettings { it.copy(themeId = "ozean") }
             click(By.desc("More"))
             click(By.text("Settings"))
-            waitText("Theme")
+            waitText("Settings")
             Thread.sleep(1000)
             shot("10_settings_themes")
             back()
@@ -247,10 +247,11 @@ class StoreScreenshots {
                     it[WidgetKeys.COMMANDS] = WidgetJson.encodeCommands(listOf("uptime", "df -h /", "free -h", "git -C shop-api pull"))
                 }
                 QuickCommandWidget().update(ctx, gid)
-                WidgetWork.runCommand(ctx, id, "df -h /")
+                WidgetWork.runCommand(ctx, id, "uptime")
             }
         }
         device.pressHome()
+        demo("enter"); demo("clock -e hhmm 0941"); demo("notifications -e visible false")
         Thread.sleep(12_000)
         shot("12_widgets_home")
     }

@@ -25,6 +25,7 @@ alias ls='ls --color=auto' ll='ls -lah --color=auto' grep='grep --color=auto'
 source /usr/lib/git-core/git-sh-prompt 2>/dev/null || true
 PS1='\[\e[1;${c}m\]$u@$h\[\e[0m\]:\[\e[1;34m\]\w\[\e[0;33m\]\$(__git_ps1 " (%s)" 2>/dev/null)\[\e[0m\]\$ '
 RC
+  echo '[ -f ~/.bashrc ] && . ~/.bashrc' | sudo tee "/home/$u/.bash_profile" >/dev/null
   sudo touch "/home/$u/.hushlogin"
   sudo tee "/home/$u/.vimrc" >/dev/null <<'VRC'
 syntax on

@@ -15,6 +15,8 @@ adb install -r -g "$TEST"
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard || true
 adb logcat -c
+# The emulator has a hardware keyboard; show the on-screen one anyway for the keyboard screenshot.
+adb shell settings put secure show_ime_with_hard_keyboard 1
 
 adb shell am instrument -w -e class app.sshnell.screens.StoreScreenshots \
   app.sshnell.debug.test/androidx.test.runner.AndroidJUnitRunner | tee "$OUT/instrument.txt"
