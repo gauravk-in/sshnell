@@ -38,14 +38,14 @@ write_home dev web-01 36
 write_home pi pi-home 35
 
 # web-01: a small project with history
-sudo -u dev bash -s <<'DEV'
+sudo -H -u dev bash -s <<'DEV'
 set -e
 rm -rf ~/shop-api && mkdir -p ~/shop-api && cd ~/shop-api
 git init -q -b main
 git config user.name "Mara Lindqvist"; git config user.email "mara@example.com"
 c() { # date author message
   mkdir -p src tests
-  echo "// $3" >> src/app.ts
+  echo "// $3" >> "src/$(echo "$3" | tr 'A-Z :+' 'a-z___' | tr -cd 'a-z_-' | cut -c1-24).ts"
   git add -A
   GIT_AUTHOR_DATE="$1" GIT_COMMITTER_DATE="$1" git -c user.name="$2" commit -qm "$3"
 }
@@ -73,7 +73,7 @@ echo "// TODO: pagination" >> src/app.ts
 DEV
 
 # pi-home: a script to open in vim, plus some folders
-sudo -u pi bash -s <<'PI'
+sudo -H -u pi bash -s <<'PI'
 set -e
 mkdir -p ~/backups ~/media ~/scripts ~/docker
 cat > ~/scripts/sensors.py <<'PY'
