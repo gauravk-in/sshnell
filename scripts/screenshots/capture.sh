@@ -18,8 +18,15 @@ adb logcat -c
 # The emulator has a hardware keyboard; show the on-screen one anyway for the keyboard screenshot.
 adb shell settings put secure show_ime_with_hard_keyboard 1
 
-adb shell am instrument -w -e class app.sshnell.screens.StoreScreenshots \
-  app.sshnell.debug.test/androidx.test.runner.AndroidJUnitRunner | tee "$OUT/instrument.txt"
+# A freshly booted emulator is busy for a while (Play services updates); starting too early can ANR the app.
+sleep 90
+for attempt in 1 2 3; do
+  adb shell am instrument -w -e class app.sshnell.screens.StoreScreenshots \
+    app.sshnell.debug.test/androidx.test.runner.AndroidJUnitRunner | tee "$OUT/instrument.txt"
+  grep -q "OK (1 test)" "$OUT/instrument.txt" && break
+  echo "Attempt $attempt did not finish cleanly; retrying"
+  adb shell am force-stop app.sshnell.debug; sleep 20
+done
 
 adb pull /data/local/tmp/shots/. "$OUT/" || true
 adb logcat -d -b crash > "$OUT/crash.txt" || true
