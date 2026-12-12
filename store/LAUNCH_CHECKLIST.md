@@ -7,7 +7,7 @@ Google account, money, identity or private keys.
 ## 0. Before making the repo public
 - The old sideload signing key was committed in earlier history. It's removed from the tree now; treat it as public.
   For sideload APKs from CI, create a new key and add it as the `SSHNELL_KEYSTORE_*` secrets (see signing/README.md).
-- Add a LICENSE file (the license you picked) and check THIRD_PARTY_NOTICES.md is current.
+- LICENSE (GPL-3.0) is in place; THIRD_PARTY_NOTICES.md covers the Apache-2.0 Termux code.
 
 ## 1. Google Play developer account (one time)
 1. Sign up at https://play.google.com/console/signup with the Google account you want to own the app.
