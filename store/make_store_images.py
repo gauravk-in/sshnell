@@ -93,6 +93,37 @@ def wrap(d, text, f, max_w):
     return lines
 
 
+def clean_status_bar(img):
+    """Repaints the Android status bar with a fixed 9:41 clock and full signal/battery icons, so every image
+    matches (the emulator's demo mode doesn't always stick)."""
+    img = img.convert("RGBA")
+    w, h = img.size
+    portrait = h > w
+    y0, y1 = (30, 106) if portrait else (12, 62)
+    bg = img.getpixel((w // 2, 6))
+    d = ImageDraw.Draw(img)
+    d.rectangle((0, y0, w, y1), fill=bg)
+    lum = sum(bg[:3]) / 3
+    fg = (20, 24, 30, 255) if lum > 128 else (236, 242, 247, 255)
+    cy = (y0 + y1) // 2
+    x_clock = 58 if portrait else 170
+    f = font("Medium", 38 if portrait else 32)
+    d.text((x_clock, cy), "9:41", font=f, fill=fg, anchor="lm")
+    x = (w - 58) if portrait else (w - 80)
+    # battery
+    bw, bh = 22, 38
+    d.rounded_rectangle((x - bw, cy - bh // 2, x, cy + bh // 2), 4, fill=fg)
+    d.rectangle((x - bw + 6, cy - bh // 2 - 4, x - 6, cy - bh // 2), fill=fg)
+    x -= bw + 22
+    # cell signal
+    d.polygon([(x, cy - 18), (x, cy + 18), (x - 36, cy + 18)], fill=fg)
+    x -= 36 + 22
+    # wifi
+    for i, r in enumerate((30, 21, 12)):
+        d.pieslice((x - 2 * 30 + (30 - r), cy + 16 - r, x - (30 - r), cy + 16 + r), 225, 315, fill=fg if i == 2 else None, outline=fg, width=6 if i < 2 else 1)
+    return img
+
+
 # ---- Gesture annotations (drawn in screenshot pixel coordinates, then mapped onto the canvas) -----------
 
 def finger(layer, cx, cy, r=46):
@@ -132,12 +163,14 @@ def gesture_overlay(size, kind):
         arrow(layer, int(w * 0.78), cy + 120, int(w * 0.30), cy + 120)
         chip(layer, w // 2, cy + 240, "Two-finger swipe: next tab")
     elif kind == "swipe_history":
+        cy = int(h * 0.52)
         for dx in (-70, 70):
             finger(layer, int(w * 0.5) + dx, cy + 80)
         arrow(layer, int(w * 0.80), cy + 220, int(w * 0.80), cy - 120)
         arrow(layer, int(w * 0.20), cy - 120, int(w * 0.20), cy + 220)
         chip(layer, w // 2, cy + 300, "Two-finger swipe: shell history")
     elif kind == "two_finger_tap":
+        cy = int(h * 0.68)
         for dx in (-70, 70):
             finger(layer, int(w * 0.5) + dx, cy)
         chip(layer, w // 2, cy + 150, "Two-finger tap = Esc")
@@ -152,7 +185,7 @@ def portrait(raw, title, sub, overlay=None, out=None):
     canvas = background(W, H).convert("RGBA")
     d = ImageDraw.Draw(canvas)
     y = caption(d, W, 110, title, sub)
-    shot = Image.open(raw).convert("RGBA")
+    shot = clean_status_bar(Image.open(raw))
     if overlay:
         shot.alpha_composite(gesture_overlay(shot.size, overlay))
     top = max(y + 50, 430)
@@ -165,7 +198,7 @@ def landscape(raw, title, sub, out):
     canvas = background(W, H).convert("RGBA")
     d = ImageDraw.Draw(canvas)
     caption(d, W, 50, title, sub, title_size=60, sub_size=32)
-    shot = Image.open(raw).convert("RGBA")
+    shot = clean_status_bar(Image.open(raw))
     paste_device(canvas, shot, W - 240, H - 260, 120, 225, radius=36)
     canvas.convert("RGB").save(out, optimize=True)
 
@@ -176,10 +209,10 @@ def trio(raws, title, sub, out):
     d = ImageDraw.Draw(canvas)
     y = caption(d, W, 110, title, sub)
     top = max(y + 80, 440)
-    bw = 560
-    positions = [(-40, top + 170), (560, top + 170), (260, top)]  # back-left, back-right, front-centre
+    bw = 500
+    positions = [(30, top + 190), (550, top + 190), (290, top)]  # back-left, back-right, front-centre
     for raw, (x, yy) in zip(raws, positions):
-        paste_device(canvas, Image.open(raw).convert("RGBA"), bw, int(bw * 2400 / 1080), x, yy, radius=34)
+        paste_device(canvas, clean_status_bar(Image.open(raw)), bw, int(bw * 2400 / 1080), x, yy, radius=34)
     canvas.convert("RGB").save(out, optimize=True)
 
 
@@ -213,7 +246,7 @@ def feature_graphic(raw_terminal, out):
     d.text((64, 248), "SSHnell", font=font("Bold", 84), fill=TEXT)
     d.text((68, 350), "SSH, schnell.", font=ImageFont.truetype(MONO, 34), fill=MINT)
     d.text((68, 400), "Terminal · widgets · gestures", font=font("Regular", 28), fill=MUTED)
-    shot = Image.open(raw_terminal).convert("RGBA")
+    shot = clean_status_bar(Image.open(raw_terminal))
     # Phone peeking in from the right, cropped by the frame.
     s = 560 / shot.width
     phone = shot.resize((560, int(shot.height * s)), Image.LANCZOS)
@@ -247,7 +280,7 @@ def main():
             portrait(r(name), title, sub, overlay, o(f"phone_{n:02d}_{name[3:]}.png"))
             n += 1
     if have("09_light_theme", "10_settings_themes", "03_htop"):
-        trio([r("09_light_theme"), r("10_settings_themes"), r("03_htop")], "Light or dark, your call", "Six hand-tuned themes for the app and the terminal.", o(f"phone_{n:02d}_themes.png"))
+        trio([r("10_settings_themes"), r("03_htop"), r("09_light_theme")], "Light or dark, your call", "Six hand-tuned themes for the app and the terminal.", o(f"phone_{n:02d}_themes.png"))
         n += 1
     if have("08_split_landscape"):
         landscape(r("08_split_landscape"), "Split screen on big screens", "Two sessions side by side on tablets, foldables and in landscape.", o(f"phone_{n:02d}_split_landscape.png"))
