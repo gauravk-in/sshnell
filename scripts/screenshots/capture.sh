@@ -25,7 +25,7 @@ for attempt in 1 2 3; do
     app.sshnell.debug.test/androidx.test.runner.AndroidJUnitRunner | tee "$OUT/instrument.txt"
   grep -q "OK (1 test)" "$OUT/instrument.txt" && break
   echo "Attempt $attempt did not finish cleanly; retrying"
-  adb shell am force-stop app.sshnell.debug; sleep 20
+  adb shell pm clear app.sshnell.debug; sleep 20
 done
 
 adb pull /data/local/tmp/shots/. "$OUT/" || true
