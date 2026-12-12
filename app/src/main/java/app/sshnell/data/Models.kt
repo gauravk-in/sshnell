@@ -21,6 +21,8 @@ data class Host(
     val colorIndex: Int = 0,
     val startupCommand: String? = null,
     val lastConnected: Long = 0,
+    /** Optional jump host (ProxyJump): connect to this host through another saved host. */
+    val jumpHostId: String? = null,
 ) {
     val displayAddress: String get() = if (port == 22) "$username@$hostname" else "$username@$hostname:$port"
 }

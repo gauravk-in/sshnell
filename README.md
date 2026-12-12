@@ -6,6 +6,8 @@
 
 - **Hosts**: save servers (password or key auth, port, colour, "run on connect" command). Tap to connect.
   Paste `user@host:port` into the host field and it fills in the rest.
+- **Jump hosts**: set "Connect via" on a host to reach it through another saved host (like `ssh -J`). Chains work too,
+  and widgets and "install key" use the same route.
 - **SSH keys**: generate Ed25519, ECDSA P-256 or RSA 4096 keys, or import OpenSSH/PEM/PuTTY keys (with passphrase).
   Copy or share the public key, or **install it on a host** (`authorized_keys`) in one tap.
 - **Encrypted at rest**: hosts, passwords, keys and history live in one AES-256-GCM vault whose key stays in the Android Keystore.

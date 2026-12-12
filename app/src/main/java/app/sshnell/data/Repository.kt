@@ -54,7 +54,20 @@ class Repository private constructor(context: Context) {
         d.copy(hosts = if (exists) d.hosts.map { if (it.id == host.id) host else it } else d.hosts + host)
     }
 
-    fun deleteHost(id: String) = mutate { d -> d.copy(hosts = d.hosts.filterNot { it.id == id }) }
+    fun deleteHost(id: String) = mutate { d ->
+        d.copy(hosts = d.hosts.filterNot { it.id == id }.map { if (it.jumpHostId == id) it.copy(jumpHostId = null) else it })
+    }
+
+    /** The chain of jump hosts for [host], nearest first (A via B via C -> [B, C]). Stops on cycles. */
+    fun jumpChain(host: Host): List<Host> {
+        val chain = mutableListOf<Host>()
+        var next = host(host.jumpHostId)
+        while (next != null && next.id != host.id && chain.none { it.id == next!!.id } && chain.size < 5) {
+            chain += next
+            next = host(next.jumpHostId)
+        }
+        return chain
+    }
 
     fun touchHost(id: String) = mutate { d ->
         d.copy(hosts = d.hosts.map { if (it.id == id) it.copy(lastConnected = System.currentTimeMillis()) else it })

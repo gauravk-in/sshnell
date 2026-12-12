@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.Password
+import androidx.compose.material.icons.outlined.Route
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
@@ -100,6 +101,7 @@ fun HostsTab(
                     HostCard(
                         host = host,
                         keyName = keys.firstOrNull { it.id == host.keyId }?.name,
+                        viaLabel = hosts.firstOrNull { it.id == host.jumpHostId }?.label,
                         live = host.id in activeHostIds,
                         onClick = { onConnect(host) },
                         onEdit = { onEdit(host.id) },
@@ -135,6 +137,7 @@ fun HostsTab(
 private fun HostCard(
     host: Host,
     keyName: String?,
+    viaLabel: String?,
     live: Boolean,
     onClick: () -> Unit,
     onEdit: () -> Unit,
@@ -173,6 +176,12 @@ private fun HostCard(
                     if (host.authType == AuthType.KEY) (keyName ?: "missing key") else "password",
                     style = MaterialTheme.typography.labelSmall, color = Brand.Muted,
                 )
+                if (viaLabel != null) {
+                    Spacer(Modifier.width(10.dp))
+                    Icon(Icons.Outlined.Route, null, tint = Brand.Sky, modifier = Modifier.size(14.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("via $viaLabel", style = MaterialTheme.typography.labelSmall, color = Brand.Sky, maxLines = 1)
+                }
             }
         }
         Box {

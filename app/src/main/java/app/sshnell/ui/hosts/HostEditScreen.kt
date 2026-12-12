@@ -83,8 +83,14 @@ fun HostEditScreen(hostId: String?, onDone: () -> Unit) {
     var keyId by rememberSaveable { mutableStateOf(existing?.keyId ?: data.keys.firstOrNull()?.id) }
     var colorIndex by rememberSaveable { mutableIntStateOf(existing?.colorIndex ?: (data.hosts.size % Brand.hostColors.size)) }
     var startup by rememberSaveable { mutableStateOf(existing?.startupCommand ?: "") }
+    var jumpHostId by rememberSaveable { mutableStateOf(existing?.jumpHostId) }
     var showPassword by remember { mutableStateOf(false) }
     var keyMenu by remember { mutableStateOf(false) }
+    var jumpMenu by remember { mutableStateOf(false) }
+    // Hosts that can act as a jump host for this one (not itself, and not ones that already go through it).
+    val jumpCandidates = data.hosts.filter { h ->
+        h.id != existing?.id && (existing == null || repo.jumpChain(h).none { it.id == existing.id })
+    }
 
     // Accept "user@host:port" pasted into the host field.
     fun parseAddress(input: String) {
@@ -111,6 +117,7 @@ fun HostEditScreen(hostId: String?, onDone: () -> Unit) {
             keyId = if (authType == AuthType.KEY) keyId else null,
             colorIndex = colorIndex,
             startupCommand = startup.ifBlank { null },
+            jumpHostId = jumpHostId,
         )
         repo.upsertHost(host)
         onDone()
@@ -199,6 +206,25 @@ fun HostEditScreen(hostId: String?, onDone: () -> Unit) {
                 supportingText = { Text("Stored encrypted with a key from the Android Keystore.") },
                 modifier = Modifier.fillMaxWidth(),
             )
+
+            SectionLabel("Connect via (jump host)", Modifier.padding(start = 0.dp, top = 8.dp))
+            ExposedDropdownMenuBox(expanded = jumpMenu, onExpandedChange = { jumpMenu = it }) {
+                OutlinedTextField(
+                    value = jumpCandidates.firstOrNull { it.id == jumpHostId }?.let { "${it.label}  (${it.displayAddress})" } ?: "Direct connection",
+                    onValueChange = {}, readOnly = true, label = { Text("Route") },
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(jumpMenu) },
+                    supportingText = {
+                        Text("Like ssh -J: SSHnell logs in to the jump host first, then opens a tunnel from there to this host. The host name above is resolved by the jump host, so private LAN addresses work.")
+                    },
+                    modifier = Modifier.fillMaxWidth().menuAnchor(MenuAnchorType.PrimaryNotEditable),
+                )
+                ExposedDropdownMenu(expanded = jumpMenu, onDismissRequest = { jumpMenu = false }) {
+                    DropdownMenuItem(text = { Text("Direct connection") }, onClick = { jumpHostId = null; jumpMenu = false })
+                    jumpCandidates.forEach { h ->
+                        DropdownMenuItem(text = { Text("${h.label}  ·  ${h.displayAddress}") }, onClick = { jumpHostId = h.id; jumpMenu = false })
+                    }
+                }
+            }
 
             SectionLabel("Extras", Modifier.padding(start = 0.dp, top = 8.dp))
             OutlinedTextField(

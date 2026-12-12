@@ -16,6 +16,8 @@ import net.schmizz.sshj.userauth.method.PasswordResponseProvider
 import net.schmizz.sshj.userauth.password.PasswordFinder
 import net.schmizz.sshj.userauth.password.Resource
 import java.security.PublicKey
+import java.util.Collections
+import java.util.WeakHashMap
 import java.util.concurrent.TimeUnit
 
 /** What the user is asked when a server's host key is new or has changed. */
@@ -39,15 +41,47 @@ object SshConnector {
      * Connects and authenticates. [prompter] is consulted for unknown or changed host keys;
      * pass null for background work (widgets), which then only accepts already-trusted hosts.
      */
-    fun connect(repo: Repository, host: Host, prompter: HostKeyPrompter?, overridePassword: String? = null): SSHClient {
+    fun connect(repo: Repository, host: Host, prompter: HostKeyPrompter?, overridePassword: String? = null): SSHClient =
+        connectInternal(repo, host, prompter, overridePassword, depth = 0)
+
+    /** Jump-host client that carries each tunnelled connection, so both close together. */
+    private val jumps: MutableMap<SSHClient, SSHClient> = Collections.synchronizedMap(WeakHashMap())
+
+    /** Disconnects [client] and every jump host it was tunnelled through. */
+    fun disconnect(client: SSHClient?) {
+        var c = client
+        while (c != null) {
+            val cur: SSHClient = c
+            val via = jumps.remove(cur)
+            runCatching { cur.disconnect() }
+            c = via
+        }
+    }
+
+    private fun connectInternal(repo: Repository, host: Host, prompter: HostKeyPrompter?, overridePassword: String?, depth: Int): SSHClient {
+        val jumpHost = repo.host(host.jumpHostId)?.takeIf { it.id != host.id }
+        if (jumpHost != null && depth >= 4) throw SshConnectException("Too many jump hosts (check for a loop in \"Connect via\").")
+        val via: SSHClient? = jumpHost?.let {
+            try {
+                connectInternal(repo, it, prompter, null, depth + 1)
+            } catch (e: SshConnectException) {
+                throw SshConnectException("Via ${it.label}: ${e.message}", e)
+            }
+        }
         val client = SSHClient(AndroidConfig())
         client.connectTimeout = 15_000
         client.timeout = 0
         client.addHostKeyVerifier(TofuVerifier(repo, prompter))
         try {
-            client.connect(host.hostname, host.port)
+            if (via != null) {
+                client.connectVia(via.newDirectConnection(host.hostname, host.port))
+                jumps[client] = via
+            } else {
+                client.connect(host.hostname, host.port)
+            }
         } catch (e: Exception) {
             runCatching { client.close() }
+            disconnect(via)
             val msg = e.message ?: e.javaClass.simpleName
             throw SshConnectException(
                 if (msg.contains("HostKey", ignoreCase = true) || msg.contains("verify", ignoreCase = true))
@@ -58,7 +92,7 @@ object SshConnector {
         try {
             client.auth(host.username, authMethods(repo, host, overridePassword))
         } catch (e: Exception) {
-            runCatching { client.disconnect() }
+            disconnect(client)
             throw SshConnectException("Authentication failed for ${host.username}. ${e.message ?: ""}".trim(), e)
         }
         return client
@@ -100,7 +134,7 @@ object SshConnector {
         try {
             return exec(client, command)
         } finally {
-            runCatching { client.disconnect() }
+            disconnect(client)
         }
     }
 }

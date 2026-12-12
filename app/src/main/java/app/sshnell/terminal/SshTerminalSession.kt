@@ -77,7 +77,7 @@ class SshTerminalSession(
         thread(name = "sshnell-session-$id") {
             try {
                 val c = SshConnector.connect(repo, host, prompter = { q -> askHostKey(q) }, overridePassword = password)
-                if (gen != generation.get()) { runCatching { c.disconnect() }; return@thread }
+                if (gen != generation.get()) { SshConnector.disconnect(c); return@thread }
                 val s = c.startSession()
                 s.allocatePTY("xterm-256color", emulator.mColumns, emulator.mRows, 0, 0, emptyMap())
                 val sh = s.startShell()
@@ -254,7 +254,7 @@ class SshTerminalSession(
         thread(name = "sshnell-close") {
             runCatching { sh?.close() }
             runCatching { s?.close() }
-            runCatching { c?.disconnect() }
+            SshConnector.disconnect(c)
         }
     }
 

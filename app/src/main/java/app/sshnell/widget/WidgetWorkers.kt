@@ -92,7 +92,7 @@ class StatsWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
                         if (i < rounds - 1) delay(LIVE_INTERVAL_MS)
                     }
                 } finally {
-                    runCatching { client.disconnect() }
+                    SshConnector.disconnect(client)
                 }
             }
         } catch (e: Exception) {
