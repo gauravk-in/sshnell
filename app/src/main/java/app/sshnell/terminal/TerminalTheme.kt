@@ -1,25 +1,33 @@
 package app.sshnell.terminal
 
+import android.graphics.Color
+import app.sshnell.ui.theme.Palettes
+import app.sshnell.ui.theme.TermPalette
 import com.termux.terminal.TerminalColors
 import java.util.Properties
 
-/** SSHnell's terminal palette ("Nachtfahrt"), applied to every emulator. */
+/** Applies the selected terminal palette to every emulator, open sessions included. */
 object TerminalTheme {
-    const val background = 0xFF0B0F14.toInt()
-    const val foreground = 0xFFD8DEE9.toInt()
-    const val cursor = 0xFF4FF0B4.toInt()
+    @Volatile var background: Int = Color.parseColor(Palettes.Nacht.terminal.background)
+        private set
+    private var appliedKey: String? = null
 
-    private val ansi = listOf(
-        "#1b2129", "#ff6b6b", "#4fe0a0", "#f5c66b", "#5aa9ff", "#c792ea", "#4dd8e6", "#c8d0da",
-        "#4a5563", "#ff8a8a", "#7df0be", "#ffd98a", "#85c1ff", "#ddb3ff", "#85eaf2", "#f4f7fa",
-    )
+    fun install() = apply(Palettes.Nacht.terminal)
 
-    fun install() {
+    fun apply(t: TermPalette) {
+        val key = t.toString()
+        if (key == appliedKey) return
+        appliedKey = key
         val p = Properties()
-        p["background"] = "#0b0f14"
-        p["foreground"] = "#d8dee9"
-        p["cursor"] = "#4ff0b4"
-        ansi.forEachIndexed { i, c -> p["color$i"] = c }
+        p["background"] = t.background
+        p["foreground"] = t.foreground
+        p["cursor"] = t.cursor
+        t.ansi.forEachIndexed { i, c -> p["color$i"] = c }
         TerminalColors.COLOR_SCHEME.updateWith(p)
+        background = Color.parseColor(t.background)
+        SessionManager.sessions.value.forEach { s ->
+            s.emulator.mColors.reset()
+            s.onScreenUpdate?.invoke()
+        }
     }
 }

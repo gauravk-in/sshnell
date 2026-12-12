@@ -177,10 +177,10 @@ private fun KeyCap(
             .padding(horizontal = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
-        if (icon != null) Icon(icon, null, tint = accent ?: Color(0xFFE6EBF1))
+        if (icon != null) Icon(icon, null, tint = accent ?: Brand.Text)
         else Text(
             label,
-            color = accent ?: Color(0xFFE6EBF1),
+            color = accent ?: Brand.Text,
             fontFamily = MonoFamily,
             fontWeight = FontWeight.SemiBold,
             fontSize = if (small) 12.sp else 16.sp,

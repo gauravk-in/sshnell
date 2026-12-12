@@ -7,6 +7,7 @@ import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.LaunchedEffect
@@ -31,6 +32,8 @@ import app.sshnell.ui.hosts.HostEditScreen
 import app.sshnell.ui.settings.SettingsScreen
 import app.sshnell.ui.terminal.TerminalScreen
 import app.sshnell.ui.theme.SshnellTheme
+import app.sshnell.ui.theme.LocalPalette
+import app.sshnell.terminal.TerminalTheme
 
 class MainActivity : ComponentActivity() {
 
@@ -43,6 +46,13 @@ class MainActivity : ComponentActivity() {
         pendingIntent = intent
         setContent {
             SshnellTheme {
+                val palette = LocalPalette.current
+                LaunchedEffect(palette) {
+                    TerminalTheme.apply(palette.terminal)
+                    val transparent = android.graphics.Color.TRANSPARENT
+                    val bars = if (palette.isLight) SystemBarStyle.light(transparent, transparent) else SystemBarStyle.dark(transparent)
+                    enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
+                }
                 val nav = rememberNavController()
                 LaunchedEffect(pendingIntent) {
                     pendingIntent?.let { handleIntent(it, nav) }

@@ -103,6 +103,7 @@ import app.sshnell.terminal.TerminalGestureListener
 import app.sshnell.terminal.TerminalTheme
 import app.sshnell.ui.LetterAvatar
 import app.sshnell.ui.theme.Brand
+import app.sshnell.ui.theme.LocalPalette
 import app.sshnell.ui.theme.MonoFamily
 
 /** Screens at least this wide (foldables unfolded, tablets, landscape) can split into two panes. */
@@ -206,7 +207,7 @@ fun TerminalScreen(onBack: () -> Unit, onNewConnection: () -> Unit, onOpenSettin
     Column(
         Modifier
             .fillMaxSize()
-            .background(Color(TerminalTheme.background))
+            .background(Color(android.graphics.Color.parseColor(LocalPalette.current.terminal.background)))
             .statusBarsPadding()
             .navigationBarsPadding()
             .imePadding()

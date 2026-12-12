@@ -253,7 +253,7 @@ private fun ColorDot(color: Color, selected: Boolean, onClick: () -> Unit) {
             .size(30.dp)
             .clip(CircleShape)
             .background(color)
-            .border(if (selected) 3.dp else 0.dp, if (selected) Color.White else Color.Transparent, CircleShape)
+            .border(if (selected) 3.dp else 0.dp, if (selected) Brand.Text else Color.Transparent, CircleShape)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {

@@ -69,6 +69,8 @@ data class AppSettings(
     val showKeysBar: Boolean = true,
     val showCommandBar: Boolean = true,
     val pinnedCommands: List<String> = defaultPinnedCommands(),
+    /** "system" follows the phone's dark/light setting; otherwise a palette id from ui/theme/Palettes.kt. */
+    val themeId: String = "system",
 )
 
 fun defaultPinnedCommands(): List<String> = listOf(

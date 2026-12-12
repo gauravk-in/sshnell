@@ -54,6 +54,11 @@ import app.sshnell.terminal.TerminalCanvasView
 import app.sshnell.ui.SectionLabel
 import app.sshnell.ui.theme.Brand
 import app.sshnell.ui.theme.MonoFamily
+import app.sshnell.ui.theme.AppPalette
+import app.sshnell.ui.theme.Palettes
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.height
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -78,6 +83,9 @@ fun SettingsScreen(onBack: () -> Unit) {
             Modifier.fillMaxSize().padding(padding).imePadding(),
             contentPadding = PaddingValues(bottom = 40.dp),
         ) {
+            item { SectionLabel("Theme") }
+            item { ThemePicker(selected = s.themeId) { id -> repo.updateSettings { it.copy(themeId = id) } } }
+
             item { SectionLabel("Terminal panels") }
             item {
                 ToggleRow("Shortcut keys bar", "Esc, Tab, Ctrl, Alt, arrows, ^C and friends", s.showKeysBar) { v ->
@@ -195,5 +203,60 @@ private fun ToggleRow(title: String, subtitle: String, checked: Boolean, onChang
             checked = checked, onCheckedChange = onChange,
             colors = SwitchDefaults.colors(checkedTrackColor = Brand.Mint, checkedThumbColor = Brand.Ink),
         )
+    }
+}
+
+@Composable
+private fun ThemePicker(selected: String, onSelect: (String) -> Unit) {
+    val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
+    androidx.compose.foundation.lazy.LazyRow(
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        item(key = "system") {
+            ThemeSwatch(
+                name = "System",
+                subtitle = if (systemDark) "Nacht now" else "Tag now",
+                palette = Palettes.resolve("system", systemDark),
+                selected = selected == "system",
+            ) { onSelect("system") }
+        }
+        items(Palettes.all.size) { i ->
+            val p = Palettes.all[i]
+            ThemeSwatch(p.name, if (p.isLight) "Light" else "Dark", p, selected == p.id) { onSelect(p.id) }
+        }
+    }
+}
+
+@Composable
+private fun ThemeSwatch(name: String, subtitle: String, palette: AppPalette, selected: Boolean, onClick: () -> Unit) {
+    val t = palette.terminal
+    fun c(hex: String) = androidx.compose.ui.graphics.Color(android.graphics.Color.parseColor(hex))
+    Column(
+        Modifier
+            .width(112.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .border(if (selected) 2.dp else 1.dp, if (selected) Brand.Mint else Brand.Outline, RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick)
+    ) {
+        Column(Modifier.fillMaxWidth().background(c(t.background)).padding(10.dp)) {
+            Text("$ ls", color = c(t.foreground), fontFamily = MonoFamily, fontSize = 11.sp)
+            Row {
+                Text("src ", color = c(t.ansi[4]), fontFamily = MonoFamily, fontSize = 11.sp)
+                Text("ok ", color = c(t.ansi[2]), fontFamily = MonoFamily, fontSize = 11.sp)
+                Text("err", color = c(t.ansi[1]), fontFamily = MonoFamily, fontSize = 11.sp)
+            }
+            Row(Modifier.padding(top = 6.dp)) {
+                listOf(palette.accent, palette.sky, palette.amber, palette.coral).forEach { col ->
+                    androidx.compose.foundation.layout.Box(
+                        Modifier.padding(end = 4.dp).width(12.dp).height(12.dp).clip(RoundedCornerShape(6.dp)).background(col)
+                    )
+                }
+            }
+        }
+        Column(Modifier.fillMaxWidth().background(palette.surface).padding(horizontal = 10.dp, vertical = 8.dp)) {
+            Text(name, color = palette.text, style = MaterialTheme.typography.labelLarge)
+            Text(subtitle, color = palette.muted, fontSize = 11.sp)
+        }
     }
 }
