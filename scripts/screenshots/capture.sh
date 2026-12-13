@@ -29,6 +29,19 @@ for attempt in 1 2 3; do
 done
 
 adb pull /data/local/tmp/shots/. "$OUT/" || true
+
+# Screen recording for the Play Console foreground service declaration (see FgsDemoVideo).
+adb shell rm -f /data/local/tmp/fgs-demo.mp4
+adb shell screenrecord --bit-rate 6000000 --time-limit 170 /data/local/tmp/fgs-demo.mp4 &
+REC=$!
+sleep 2
+adb shell am instrument -w -e class app.sshnell.screens.FgsDemoVideo \
+  com.gauravk.sshnell.debug.test/androidx.test.runner.AndroidJUnitRunner | tee "$OUT/instrument-fgs.txt"
+sleep 2
+adb shell pkill -INT screenrecord || true
+wait $REC || true
+sleep 3
+adb pull /data/local/tmp/fgs-demo.mp4 "$OUT/fgs-demo.mp4" || true
 adb logcat -d -b crash > "$OUT/crash.txt" || true
 adb logcat -d > "$OUT/logcat.txt" || true
 ls -la "$OUT"
