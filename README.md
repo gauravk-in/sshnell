@@ -44,7 +44,7 @@ session (widget, launcher shortcut or notification).
 ## Building
 
 CI builds every push to `main` and publishes a pre-release with the APK (see *Releases*). To build locally you need
-the Android SDK (API 35) and JDK 17+:
+the Android SDK (API 36) and JDK 17+:
 
 ```
 ./gradlew assembleRelease   # app/build/outputs/apk/release/app-release.apk
@@ -53,3 +53,15 @@ the Android SDK (API 35) and JDK 17+:
 
 Stack: Kotlin 2.0, Compose Material 3, [sshj](https://github.com/hierynomus/sshj) + Bouncy Castle, Glance app widgets,
 WorkManager. The terminal emulator core is vendored from Termux (Apache 2.0), see `THIRD_PARTY_NOTICES.md`.
+
+## Free and Pro
+
+SSHnell has a very generous free tier: every feature, unlimited sessions, split screen and widgets, with no ads
+and no account. **SSHnell Pro** is a small one-time purchase on Google Play that supports development, gets you
+priority support and feature requests, and unlocks every future Pro feature (SFTP and other advanced features are
+coming); see `app/src/main/java/app/sshnell/billing/Pro.kt`.
+
+## License
+
+SSHnell is free software under the [GNU General Public License v3.0](LICENSE). The vendored Termux terminal code is
+Apache 2.0 (see `THIRD_PARTY_NOTICES.md`), which is compatible with GPL-3.0.

@@ -30,6 +30,9 @@ object SessionManager {
         appContext = context.applicationContext
     }
 
+    /** True if [openOrFocus] would re-use a live tab for [host] instead of opening a new one. */
+    fun hasLiveSession(host: Host): Boolean = _sessions.value.any { it.host.id == host.id && it.isConnected }
+
     /** Opens a new tab for [host] (multiple tabs per host are allowed) and makes it active. */
     fun open(host: Host): SshTerminalSession {
         val repo = Repository.get(appContext)

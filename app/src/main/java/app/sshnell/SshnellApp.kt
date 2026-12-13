@@ -1,6 +1,7 @@
 package app.sshnell
 
 import android.app.Application
+import app.sshnell.billing.Pro
 import app.sshnell.data.Repository
 import app.sshnell.service.SessionService
 import app.sshnell.terminal.SessionManager
@@ -16,6 +17,7 @@ class SshnellApp : Application() {
         Repository.get(this)
         SessionManager.init(this)
         SessionService.createChannel(this)
+        Pro.init(this)
     }
 
     companion object {

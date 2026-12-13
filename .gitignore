@@ -11,3 +11,7 @@ build/
 *.keystore
 !/.github/
 !/signing/sshnell-sideload.jks
+
+# Signing keys never go in git (the repo is public)
+*.jks
+*.keystore

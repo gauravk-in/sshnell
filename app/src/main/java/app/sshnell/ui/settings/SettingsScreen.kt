@@ -83,6 +83,7 @@ fun SettingsScreen(onBack: () -> Unit) {
             Modifier.fillMaxSize().padding(padding).imePadding(),
             contentPadding = PaddingValues(bottom = 40.dp),
         ) {
+            item { app.sshnell.ui.ProCard() }
             item { SectionLabel("Theme") }
             item { ThemePicker(selected = s.themeId) { id -> repo.updateSettings { it.copy(themeId = id) } } }
 
