@@ -1,0 +1,8 @@
+
+app.sshnell.screens.StoreScreenshots:.
+
+Time: 94.44
+
+OK (1 test)
+
+
