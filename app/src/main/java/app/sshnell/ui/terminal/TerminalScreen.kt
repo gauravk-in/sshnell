@@ -310,7 +310,6 @@ fun TerminalScreen(onBack: () -> Unit, onNewConnection: () -> Unit, onOpenSettin
                         openSessions = sessions.filter { it.id != left?.id },
                         onPickSession = { s -> rightId = s.id; focusPane(1) },
                         onPickHost = { h ->
-                            if (!SessionManager.canOpenAnother()) { app.sshnell.ui.Paywall.show(null, null); return@PanePicker }
                             val s = SessionManager.open(h)
                             leftId = left?.id
                             rightId = s.id

@@ -137,17 +137,6 @@ class StoreScreenshots {
             back()
             repo.updateSettings { it.copy(themeId = "nacht") }
         }
-        step("11_paywall") {
-            Pro.forceForTesting = false
-            back()
-            waitText("atlas")
-            click(By.text("nas"))
-            Thread.sleep(1500)
-            shot("11_paywall")
-            device.pressBack()
-            Thread.sleep(800)
-            Pro.forceForTesting = true
-        }
         step("12_widgets") { widgets() }
 
         Log.i(TAG, "Done. Failures: $failures")

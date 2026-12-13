@@ -56,9 +56,10 @@ WorkManager. The terminal emulator core is vendored from Termux (Apache 2.0), se
 
 ## Free and Pro
 
-SSHnell Free has every feature with one terminal session at a time. A one-time **SSHnell Pro** purchase on Google Play
-unlocks unlimited sessions (and future Pro features); see `app/src/main/java/app/sshnell/billing/Pro.kt`.
-Buying Pro is how you support development.
+SSHnell has a very generous free tier: every feature, unlimited sessions, split screen and widgets, with no ads
+and no account. **SSHnell Pro** is a small one-time purchase on Google Play that supports development, gets you
+priority support and feature requests, and unlocks every future Pro feature (SFTP and other advanced features are
+coming); see `app/src/main/java/app/sshnell/billing/Pro.kt`.
 
 ## License
 

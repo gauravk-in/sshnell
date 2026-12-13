@@ -19,7 +19,7 @@ SSHnell is a fast, clean SSH client for Android. Save your servers once, then co
 
 A REAL TERMINAL
 • Full xterm-256color emulation: htop, vim, tmux, less and mouse wheel all just work
-• Tabs for every connection, plus split screen on tablets, foldables and in landscape (Pro)
+• Tabs for every connection, plus split screen on tablets, foldables and in landscape
 • Pinch to zoom, scrollback, copy and paste, select text
 
 BUILT FOR TOUCH
@@ -42,8 +42,11 @@ KEYS AND SECURITY
 THEMES
 • Six themes, three dark and three light, or follow your phone's setting
 
-FREE AND PRO
-SSHnell Free includes every feature with one connection at a time. A one-time SSHnell Pro upgrade unlocks unlimited simultaneous connections (tabs and split screen), plus any Pro features added later. No subscription.
+A VERY GENEROUS FREE TIER
+Everything above is free, enough for most users: unlimited connections, tabs, split screen and widgets. No ads, no subscription, no account.
+
+SSHNELL PRO
+A small one-time fee that unlocks every future Pro feature, supports development, and gets you priority support and a say in feature requests. SFTP and other advanced features are coming to Pro.
 
 ## Category and tags
 Category: Tools (alternatives: Productivity). Tags to pick in Play Console: Terminal, Developer tools, Remote access.

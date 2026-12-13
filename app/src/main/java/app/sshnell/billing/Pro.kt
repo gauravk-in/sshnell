@@ -20,11 +20,14 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 /**
- * Things a Pro purchase unlocks. Add new entries here as premium features are added; every
- * feature is granted by the same one-time "SSHnell Pro" purchase unless it gets its own product later.
+ * What SSHnell Pro offers. Everything in the app today is free (unlimited sessions, split screen, widgets);
+ * premium features such as SFTP are added here as they ship, and all of them are granted by the same one-time
+ * "SSHnell Pro" purchase.
  */
 enum class ProFeature(val title: String, val description: String) {
-    UNLIMITED_SESSIONS("Unlimited connections", "Open as many terminal sessions at once as you like: tabs, split screen, several sessions per host."),
+    SUPPORT_DEVELOPMENT("Support development", "Keep SSHnell free, open source and private for everyone."),
+    PRIORITY_SUPPORT("Priority support and feature requests", "Your bug reports and ideas go to the front of the queue."),
+    ADVANCED_FEATURES("SFTP and advanced features", "Coming to Pro. One small payment now covers every future Pro feature."),
 }
 
 data class ProState(
@@ -40,14 +43,13 @@ data class ProState(
 /**
  * Freemium entitlements backed by Google Play Billing.
  *
- * Free: every feature, one terminal session at a time. Pro (one-time purchase [PRODUCT_ID]): unlimited
- * sessions and any future [ProFeature]. The entitlement is cached locally so Pro keeps working offline and is
+ * Free: every current feature, unlimited sessions and widgets. Pro (one-time purchase [PRODUCT_ID]):
+ * supports development and unlocks every future [ProFeature] (SFTP first). The entitlement is cached locally so Pro keeps working offline and is
  * re-checked against Play on every start (refunds revoke it).
  */
 object Pro {
     /** One-time product to create in Play Console (Monetize > Products > One-time products). */
     const val PRODUCT_ID = "sshnell_pro"
-    const val FREE_SESSION_LIMIT = 1
 
     private const val TAG = "SSHnellPro"
     private const val PREFS = "pro"
@@ -58,9 +60,6 @@ object Pro {
 
     val isPro: Boolean get() = forceForTesting ?: _state.value.isPro
     fun has(@Suppress("UNUSED_PARAMETER") feature: ProFeature): Boolean = isPro
-
-    /** Max simultaneous terminal sessions, or null for unlimited. */
-    val sessionLimit: Int? get() = if (has(ProFeature.UNLIMITED_SESSIONS)) null else FREE_SESSION_LIMIT
 
     /** Screenshot/instrumentation tests can force the tier without a Play purchase. */
     @VisibleForTesting
